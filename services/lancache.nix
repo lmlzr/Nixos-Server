@@ -10,7 +10,10 @@ in
   };
   # lancache.nix haengt "worker_processes" per appendConfig an, nixpkgs (ab 2026-11) schreibt es
   # selbst (services.nginx.workerProcesses, default auto) -> "directive is duplicate", nginx startet nicht
-  services.nginx.appendConfig = lib.mkForce "";
+  #
+  # worker_rlimit_nofile: Standard sind 1024 offene Dateien je Worker, bei 4096 erlaubten Verbindungen
+  # (je Anfrage Client + Upstream + Cache-Datei) zu wenig: "Too many open files" beim Vorladen (2026-12-01).
+  services.nginx.appendConfig = lib.mkForce "worker_rlimit_nofile 65536;";
 
   # LAN-Karte nicht von NetworkManager verwalten lassen, sonst kann NM die zusaetzliche
   # statische Lancache-IP beim Reconnect entfernen. DHCP uebernimmt dafuer dhcpcd.

@@ -48,6 +48,14 @@ in
         LanCache__CachePath = "/cache";
         # Prefill direkt ueber die Lancache-IP statt ueber DNS
         Prefill__LancacheIp = "10.0.0.5";
+        # Korrigierte Prefill-Dienste, lokal gebaut mit ~/lancache-prefill-fix/build.sh (2026-12-01):
+        # Steam merkt sich Spieldaten bis zum Neustart (Updates werden nie erkannt), Epic und Battle.net
+        # melden vollstaendige Downloads als fehlgeschlagen. Die Images gibt es in keiner Registry, der
+        # Manager nimmt nach dem erfolglosen Pull das lokale. Zurueck zum Original: diese drei Zeilen
+        # entfernen. Nach docker image prune -a muss build.sh neu laufen.
+        Prefill__SteamDockerImage = "localhost/steam-prefill-daemon:fix1";
+        Prefill__EpicDockerImage = "localhost/epic-prefill-daemon:fix1";
+        Prefill__BattlenetDockerImage = "localhost/battlenet-prefill-daemon:fix1";
         # Log-Rotation macht logrotate (services/lancache.nix). Der Manager sucht nginx in
         # Docker-Containern, findet dabei die Web-UI von makemkv und bricht ab.
         NginxLogRotation__Enabled = "false";
