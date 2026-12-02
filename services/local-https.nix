@@ -52,6 +52,8 @@ let
       locations."= /".return = "302 /cmk/check_mk/";
     };
     seerr = { to = "http://10.0.0.5:5055"; };
+    # nur im Heimnetz: kein Eintrag auf dem VPS und kein oeffentlicher DNS-Eintrag
+    paperless = { to = "http://10.0.0.5:28981"; body = "500m"; extra = noBuffer; };
     files = { to = "http://10.0.0.5:8088"; body = "0"; extra = noBuffer; };
     books = {
       to = "http://10.0.0.5:25600";

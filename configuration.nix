@@ -20,6 +20,7 @@
       ./modules/storage-monitoring.nix
       ./modules/backup.nix
       ./modules/vmdocker-backup.nix
+      ./modules/config-backup.nix
       ./modules/hdd-spindown.nix
       ./modules/power.nix
 
@@ -38,6 +39,7 @@
       ./containers/tdarr.nix
       ./containers/romm.nix
       ./containers/romarr.nix
+      ./containers/questarr.nix
       #./containers/firefox.nix
 
       ./services/jellyfin.nix
@@ -50,8 +52,10 @@
       ./services/stirling-pdf.nix
       ./services/audiobookshelf.nix
       ./services/komga.nix
+      ./services/paperless.nix
       ./services/suwayomi.nix
       ./services/btc-lottery.nix
+      ./services/game-loader.nix
       ./services/kapowarr.nix
       ./services/mylar3.nix
       ./services/freshrss.nix
