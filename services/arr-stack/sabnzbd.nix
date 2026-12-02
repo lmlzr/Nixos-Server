@@ -51,7 +51,8 @@ in
       misc = {
         host = "0.0.0.0";
         inherit port;
-        host_whitelist = "neotokyo, 10.0.0.5";
+        # Namen, unter denen die Seite aufgerufen wird (sonst "Hostname verification failed")
+        host_whitelist = "neotokyo, neotokyo.lan, neotokyo.internal, 10.0.0.5";
         # Unfertiges auf der NVMe (HDDs schlafen weiter), fertig nach tank/media/downloads/usenet
         download_dir = incomplete;
         complete_dir = complete;
