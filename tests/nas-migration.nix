@@ -135,7 +135,7 @@ pkgs.testers.runNixOSTest {
             machine.succeed(f"mountpoint -q {m}")
         machine.wait_for_unit("jellyfin.service")
         machine.succeed("sudo -u jellyfin cat /mnt/tank/media/Movies/Film1/film.mkv > /dev/null")
-        machine.succeed("cat /sys/module/zfs/parameters/zfs_arc_max | grep 21474836480")
+        machine.succeed("cat /sys/module/zfs/parameters/zfs_arc_max | grep 12884901888")
 
     with subtest("Samba: Rechte wie geplant"):
         machine.wait_for_unit("samba-smbd.service")

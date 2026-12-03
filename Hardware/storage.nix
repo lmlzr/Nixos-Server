@@ -39,9 +39,11 @@ in
   # Muss gleich bleiben, sonst importiert NixOS den Pool nicht automatisch
   networking.hostId = "99f03424";
 
-  # ARC (RAM-Lesecache) begrenzen: 20 GiB von 48 GB, Rest fuer Dienste und Gameserver
+  # ARC (RAM-Lesecache) begrenzen: 12 GiB von 48 GB, Rest fuer Dienste und Gameserver.
+  # 2026-12-03 von 20 auf 12 gesenkt: haeufig genutzte Daten + Metadaten brauchen ~7,5 GB, darueber
+  # lagen nur einmal gelesene Mediendateien, waehrend Dienste in den Swap gedraengt wurden.
   boot.extraModprobeConfig = ''
-    options zfs zfs_arc_max=${toString (20 * 1024 * 1024 * 1024)}
+    options zfs zfs_arc_max=${toString (12 * 1024 * 1024 * 1024)}
   '';
 
   # nofail: fehlt der Pool, bootet das System trotzdem und bleibt per SSH erreichbar.
