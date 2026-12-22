@@ -177,6 +177,39 @@ in
     };
   };
 
+  # Seed-Limits: Erreicht ein Torrent sein Ziel, wird er nur GESTOPPT, nicht entfernt. Erst
+  # dann entfernen Sonarr/Radarr/Lidarr/Bookshelf ("Remove Completed") ihn samt Dateien, und
+  # zwar nur nach dem Import (die Bibliothek behaelt ihre Hardlinks). Vorher stand hier
+  # "Entfernen" ohne Dateien: die arrs kamen nie zum Zug, 2026-12-22 lagen 700 GB Reste in
+  # downloads/. Fallback fuer Torrents ohne eigenes Ziel (Indexer ohne Seed Ratio, z.B.
+  # kickasstorrents): Ratio 2 oder 14 Tage Seed-Zeit. Von Hand geladene Torrents ohne arr
+  # bleiben gestoppt liegen. Eintraege in qBittorrent.conf: ShareLimitAction, GlobalMaxRatio.
+  # Kontrolle: journalctl -u qbt-share-limits
+  systemd.services.qbt-share-limits = {
+    description = "qBittorrent: Seed-Limits setzen (stoppen statt entfernen)";
+    after = [ "qbittorrent.service" ];
+    wants = [ "qbittorrent.service" ];
+    wantedBy = [ "multi-user.target" "qbittorrent.service" ];
+    vpnConfinement = {
+      enable = true;
+      vpnNamespace = "proton";
+    };
+    path = [ pkgs.curl ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      # max_ratio_act: 0 = stoppen, 1 = entfernen, 3 = entfernen mit Dateien
+      prefs='{"max_ratio_enabled":true,"max_ratio":2,"max_seeding_time_enabled":true,"max_seeding_time":20160,"max_ratio_act":0}'
+      for i in $(seq 30); do
+        if curl -sf --data-urlencode "json=$prefs" \
+             http://127.0.0.1:${toString webuiPort}/api/v2/app/setPreferences; then
+          echo "Seed-Limits gesetzt"; exit 0
+        fi
+        sleep 5 # direkt nach dem Start ist die Web-UI noch nicht bereit
+      done
+      echo "qBittorrent nicht erreichbar"; exit 1
+    '';
+  };
+
   # Nachts nicht seeden, damit die HDDs in den Spindown koennen: 21-8 Uhr werden fertige
   # Torrents alle 15 min gestoppt (auch die, die nachts fertig werden), um 8 Uhr wieder gestartet.
   # Downloads laufen weiter, sie liegen auf der NVMe. Logik in qbt-seed.sh (Tag "seedpause"),
